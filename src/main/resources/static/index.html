@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Todo App</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            width: 90%;
+            max-width: 400px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+
+        h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .input-group {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        input {
+            flex: 1;
+            padding: 10px;
+            border-radius: 8px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 10px 14px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .add-btn {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .add-btn:hover {
+            background: #45a049;
+        }
+
+        ul {
+            list-style: none;
+        }
+
+        li {
+            background: #f5f5f5;
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 8px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .actions button {
+            margin-left: 5px;
+        }
+
+        .delete {
+            background: #2980b9;
+            color: white;
+        }
+
+        .update {
+            background: #3498db;
+            color: white;
+        }
+
+        .delete:hover {
+            background: #c0392b;
+        }
+
+        .update:hover {
+            background: #2980b9;
+        }
+
+        /* 📱 Responsive */
+        @media (max-width: 500px) {
+            .input-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🔥 Todo App</h2>
+
+    <div class="input-group">
+        <input type="text" id="title" placeholder="Enter task">
+        <button class="add-btn" onclick="addTodo()">Add</button>
+    </div>
+
+    <ul id="list"></ul>
+
+</div>
+
+<script>
+
+    async function fetchTodos() {
+        let res = await fetch("/todos");
+        let data = await res.json();
+
+        let list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach(todo => {
+            let li = document.createElement("li");
+
+            li.innerHTML = `
+                <span>${todo.title}</span>
+                <div class="actions">
+                    <button class="delete" onclick="deleteTodo(${todo.id})">❌</button>
+                    <button class="update" onclick="updateTodo(${todo.id})">✏️</button>
+                </div>
+            `;
+
+            list.appendChild(li);
+        });
+    }
+
+    async function addTodo() {
+        let title = document.getElementById("title").value.trim();
+
+        if (!title) {
+            alert("Enter something!");
+            return;
+        }
+
+        await fetch("/todos", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                title: title,
+                completed: false
+            })
+        });
+
+        document.getElementById("title").value = "";
+        fetchTodos();
+    }
+
+    async function deleteTodo(id) {
+        await fetch(`/todos/${id}`, {
+            method: "DELETE"
+        });
+        fetchTodos();
+    }
+
+    async function updateTodo(id) {
+        let newTitle = prompt("Enter new title:");
+        if (!newTitle) return;
+
+        await fetch(`/todos/${id}`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                title: newTitle,
+                completed: true
+            })
+        });
+
+        fetchTodos();
+    }
+
+    fetchTodos();
+
+</script>
+
+</body>
+</html>
